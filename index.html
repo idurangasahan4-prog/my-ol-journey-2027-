@@ -101,16 +101,15 @@ const makeDefaultSubjects=()=>defaults.flatMap(g=>g.names.map(name=>({name,group
 let data;
 try{data=JSON.parse(localStorage.getItem("olJourney2027"))||{};}catch(e){data={};}
 data.subjects=data.subjects||makeDefaultSubjects();
-const removeSubjects=new Set(["commerce","geography","health","ict","it"]);
-data.subjects=data.subjects.filter(s=>!removeSubjects.has(String(s.name).trim().toLowerCase()));
-const desiredSubjects=[["Civic","G1"],["Dancing","G2"],["Home Economic Science","G3"],["Drama","G2"]];
-desiredSubjects.forEach(([name,group])=>{
-  if(!data.subjects.some(s=>String(s.name).trim().toLowerCase()===name.toLowerCase())){
-    data.subjects.push({name,group,lessons:[]});
-  }else{
-    const existing=data.subjects.find(s=>String(s.name).trim().toLowerCase()===name.toLowerCase());
-    existing.group=group;
-  }
+// Remove the subjects requested for removal, including common spelling variants.
+const removedSubjects=new Set(["commerce","health","ict","i.c.t.","geography"]);
+data.subjects=data.subjects.filter(s=>!removedSubjects.has(String(s.name||"").trim().toLowerCase()));
+// Ensure the requested replacement subjects exist and are assigned to their groups.
+const requiredSubjects=[["Civic","G1"],["Dancing","G2"],["Home Economic Science","G3"]];
+requiredSubjects.forEach(([name,group])=>{
+  const existing=data.subjects.find(s=>String(s.name||"").trim().toLowerCase()===name.toLowerCase());
+  if(existing){existing.group=group;}
+  else data.subjects.push({name,group,lessons:[]});
 });
 data.subjects.forEach(s=>{if(!s.group)s.group="Other";if(!s.lessons)s.lessons=[];});
 data.goals=data.goals||[];data.sessions=data.sessions||[];data.timetable=data.timetable||[];data.examDate=data.examDate||"";
