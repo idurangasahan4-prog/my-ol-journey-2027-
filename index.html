@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:.85rem}
 <main>
 <nav id="tabs">
 <button class="active" data-tab="home">මුල් පිටුව</button><button data-tab="tasks">Daily Goals</button>
-<button data-tab="planner">Study Planner</button><button data-tab="timetable">Time Table</button>
+<button data-tab="planner">Study Planner</button><button data-tab="timer">Study Timer</button><button data-tab="timetable">Time Table</button>
 <button data-tab="subjects">Subjects</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button>
 </nav>
 <section id="home">
@@ -56,6 +56,26 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:.85rem}
 <section id="planner" class="hidden">
 <div class="card"><h2>Study Planner</h2><form id="studyForm"><div class="row"><div><label>Subject</label><select id="studySubject"></select></div><div><label>දිනය</label><input id="studyDate" type="date" required></div></div><label>පාඩම / කාර්යය</label><input id="studyTopic" required placeholder="පාඩමේ නම"><div class="row"><div><label>කාලය (මිනිත්තු)</label><input id="studyMinutes" type="number" min="1" value="45" required></div><div><label>සටහන</label><input id="studyNote" placeholder="අමතර සටහනක්"></div></div><button class="btn primary">සැලසුම සුරකින්න</button></form></div>
 <div class="card"><h3>Study sessions</h3><div id="studyList"></div></div>
+</section>
+<section id="timer" class="hidden">
+<div class="card"><h2>Study Timer</h2>
+<p class="muted">අවධානයෙන් පාඩම් කරන්න. අවශ්‍ය නම් විවේකයක් ගන්න.</p>
+<div class="metric" id="timerDisplay" style="font-size:3rem;text-align:center;font-variant-numeric:tabular-nums">25:00</div>
+<div class="row" style="margin:14px 0">
+<button class="btn primary" id="timerStart">Start</button>
+<button class="btn" id="timerPause">Pause</button>
+<button class="btn" id="timerReset">Reset</button>
+</div>
+<div class="row">
+<div><label>පාඩම් කාලය (මිනිත්තු)</label><input id="focusMinutes" type="number" min="1" max="180" value="25"></div>
+<div><label>විවේක කාලය (මිනිත්තු)</label><input id="breakMinutes" type="number" min="1" max="60" value="5"></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="btn" id="focusMode">Study mode</button>
+<button class="btn" id="breakMode">Break mode</button>
+</div>
+<p id="timerStatus" class="muted" style="text-align:center">Ready to focus.</p>
+</div>
 </section>
 <section id="timetable" class="hidden">
 <div class="card"><h2>Weekly Time Table</h2><form id="timeForm"><div class="row"><div><label>දවස</label><select id="timeDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div><div><label>වේලාව</label><input id="timeAt" type="time" required></div></div><label>Subject / කාර්යය</label><input id="timeTask" required placeholder="Science revision"><button class="btn primary">වේලාසටහනට එකතු කරන්න</button></form></div>
@@ -76,14 +96,18 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:.85rem}
 <script>
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
-const defaults=["Mathematics","Science","English","Sinhala","History","Buddhism","ICT","Commerce","Geography","Health & Physical Education"];
+const defaults=[{group:"G1",names:["Civic","Commerce","Geography"]},{group:"G2",names:["Dancing","Music","Art","Sinhala Literature","English Literature"]},{group:"G3",names:["Health","IT","Home Economic Science"]}];
+const makeDefaultSubjects=()=>defaults.flatMap(g=>g.names.map(name=>({name,group:g.group,lessons:[]})));
 let data;
 try{data=JSON.parse(localStorage.getItem("olJourney2027"))||{};}catch(e){data={};}
-data.subjects=data.subjects||defaults.map(name=>({name,lessons:[]}));
+data.subjects=data.subjects||makeDefaultSubjects();
+const oldStarter=["Mathematics","Science","English","Sinhala","History","Buddhism","ICT","Commerce","Geography","Health & Physical Education"];
+if(data.subjects.length===oldStarter.length && data.subjects.every(s=>oldStarter.includes(s.name)) && data.subjects.every(s=>(s.lessons||[]).length===0)) data.subjects=makeDefaultSubjects();
+data.subjects.forEach(s=>{if(!s.group)s.group="Other";if(!s.lessons)s.lessons=[];});
 data.goals=data.goals||[];data.sessions=data.sessions||[];data.timetable=data.timetable||[];data.examDate=data.examDate||"";
 function save(){localStorage.setItem("olJourney2027",JSON.stringify(data));render();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function fillSubjects(){["goalSubject","studySubject"].forEach(id=>$(id).innerHTML=data.subjects.map(s=>`<option>${esc(s.name)}</option>`).join(""));}
+function fillSubjects(){const groups=["G1","G2","G3","Other"];["goalSubject","studySubject"].forEach(id=>{$(id).innerHTML=groups.map(group=>{const items=data.subjects.filter(s=>s.group===group);return items.length?`<optgroup label="${group}">${items.map(s=>`<option>${esc(s.name)}</option>`).join("")}</optgroup>`:"";}).join("");});}
 function render(){
  fillSubjects();
  const todays=data.goals.filter(g=>g.date===today()),done=todays.filter(g=>g.done).length;
@@ -92,7 +116,7 @@ function render(){
  $("goalList").innerHTML=data.goals.slice().sort((a,b)=>a.date.localeCompare(b.date)).map((g,i)=>`<div class="item ${g.done?"done":""}"><input style="width:auto" type="checkbox" ${g.done?"checked":""} onchange="toggleGoal(${data.goals.indexOf(g)})"><span>${esc(g.text)} <small>· ${esc(g.subject)} · ${g.date}</small></span><button class="btn danger" onclick="delGoal(${data.goals.indexOf(g)})">×</button></div>`).join("")||"<p class='muted'>Goals නැහැ.</p>";
  $("studyList").innerHTML=data.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((s,i)=>`<div class="item"><span><b>${esc(s.topic)}</b><small> · ${esc(s.subject)} · ${s.date} · ${s.minutes} min ${s.note?"· "+esc(s.note):""}</small></span><button class="btn danger" onclick="delSession(${data.sessions.indexOf(s)})">×</button></div>`).join("")||"<p class='muted'>Study sessions නැහැ.</p>";
  $("timeList").innerHTML=data.timetable.slice().sort((a,b)=>["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].indexOf(a.day)-["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].indexOf(b.day)||a.at.localeCompare(b.at)).map((t,i)=>`<div class="item"><span><b>${esc(t.day)} · ${esc(t.at)}</b><small> — ${esc(t.task)}</small></span><button class="btn danger" onclick="delTime(${data.timetable.indexOf(t)})">×</button></div>`).join("")||"<p class='muted'>වේලාසටහනක් එකතු කරලා නැහැ.</p>";
- $("subjectList").innerHTML=data.subjects.map((s,i)=>`<div class="card"><h3>${esc(s.name)}</h3><form onsubmit="addLesson(event,${i})"><div class="row"><input name="lesson" required placeholder="අලුත් පාඩම"><button class="btn primary">පාඩම එකතු කරන්න</button></div></form>${s.lessons.map((l,j)=>`<div class="item ${l.done?"done":""}"><input style="width:auto" type="checkbox" ${l.done?"checked":""} onchange="toggleLesson(${i},${j})"><span>${esc(l.name)}</span><button class="btn danger" onclick="delLesson(${i},${j})">×</button></div>`).join("")}</div>`).join("");
+ $("subjectList").innerHTML=["G1","G2","G3","Other"].map(group=>{const entries=data.subjects.map((s,i)=>({s,i})).filter(x=>x.s.group===group);return entries.length?`<div class="card"><h2>${group}</h2>${entries.map(({s,i})=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><h3>${esc(s.name)}</h3><form onsubmit="addLesson(event,${i})"><div class="row"><input name="lesson" required placeholder="අලුත් පාඩම"><button class="btn primary">පාඩම එකතු කරන්න</button></div></form>${s.lessons.map((l,j)=>`<div class="item ${l.done?"done":""}"><input style="width:auto" type="checkbox" ${l.done?"checked":""} onchange="toggleLesson(${i},${j})"><span>${esc(l.name)}</span><button class="btn danger" onclick="delLesson(${i},${j})">×</button></div>`).join("")}</div>`).join("")}</div>`:"";}).join("");
  const lessons=data.subjects.flatMap(s=>s.lessons),completed=lessons.filter(l=>l.done).length;
  $("lessonCount").textContent=completed;
  const pct=lessons.length?Math.round(completed/lessons.length*100):0;
@@ -111,10 +135,38 @@ $("goalDate").value=today();$("studyDate").value=today();
 $("goalForm").onsubmit=e=>{e.preventDefault();data.goals.push({text:$("goalText").value,subject:$("goalSubject").value,date:$("goalDate").value,done:false});e.target.reset();$("goalDate").value=today();save()};
 $("studyForm").onsubmit=e=>{e.preventDefault();data.sessions.push({subject:$("studySubject").value,date:$("studyDate").value,topic:$("studyTopic").value,minutes:+$("studyMinutes").value,note:$("studyNote").value});e.target.reset();$("studyDate").value=today();$("studyMinutes").value=45;save()};
 $("timeForm").onsubmit=e=>{e.preventDefault();data.timetable.push({day:$("timeDay").value,at:$("timeAt").value,task:$("timeTask").value});e.target.reset();save()};
-$("subjectForm").onsubmit=e=>{e.preventDefault();let n=$("newSubject").value.trim();if(n&&!data.subjects.some(s=>s.name.toLowerCase()===n.toLowerCase()))data.subjects.push({name:n,lessons:[]});e.target.reset();save()};
+$("subjectForm").onsubmit=e=>{e.preventDefault();let n=$("newSubject").value.trim();if(n&&!data.subjects.some(s=>s.name.toLowerCase()===n.toLowerCase()))data.subjects.push({name:n,group:"Other",lessons:[]});e.target.reset();save()};
 $("saveSettings").onclick=()=>{data.examDate=$("examDate").value;save();alert("Settings saved.")};
 $("exportData").onclick=()=>{let a=document.createElement("a"),blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});a.href=URL.createObjectURL(blob);a.download="my-ol-journey-backup.json";a.click();URL.revokeObjectURL(a.href)};
 $("resetData").onclick=()=>{if(confirm("සියලුම දත්ත මකන්නද? මෙය ආපසු හැරවිය නොහැක.")){localStorage.removeItem("olJourney2027");location.reload()}};
+let timerRemaining=25*60, timerInterval=null, timerKind="focus";
+function showTimer(){
+ const m=Math.floor(timerRemaining/60),s=timerRemaining%60;
+ $("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
+function setTimerMode(kind){
+ stopTimer();timerKind=kind;
+ const mins=kind==="focus"?$("focusMinutes").value:$("breakMinutes").value;
+ timerRemaining=Math.max(1,Number(mins)||1)*60;
+ $("timerStatus").textContent=kind==="focus"?"Study session ready.":"Break time ready.";
+ showTimer();
+}
+$("timerStart").onclick=()=>{
+ if(timerInterval)return;
+ $("timerStatus").textContent=timerKind==="focus"?"Studying…":"Taking a break…";
+ timerInterval=setInterval(()=>{
+  timerRemaining--;showTimer();
+  if(timerRemaining<=0){stopTimer();$("timerStatus").textContent=timerKind==="focus"?"Study session complete. Take a break.":"Break complete. Ready to study.";if("vibrate" in navigator)navigator.vibrate(250);}
+ },1000);
+};
+$("timerPause").onclick=()=>{stopTimer();$("timerStatus").textContent="Paused.";};
+$("timerReset").onclick=()=>setTimerMode(timerKind);
+$("focusMode").onclick=()=>setTimerMode("focus");
+$("breakMode").onclick=()=>setTimerMode("break");
+$("focusMinutes").onchange=()=>{if(timerKind==="focus")setTimerMode("focus");};
+$("breakMinutes").onchange=()=>{if(timerKind==="break")setTimerMode("break");};
+showTimer();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
 </script>
