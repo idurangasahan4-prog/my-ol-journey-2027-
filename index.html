@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3157a4">
+<meta name="description" content="My O/L Journey 2027 study planner">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>My O/L Journey 2027</title>
+<style>
+:root{--blue:#3157a4;--ink:#17233b;--muted:#64718a;--bg:#f3f6fc;--card:#fff;--line:#e1e7f1;--green:#18845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Sinhala",sans-serif}
+header{background:linear-gradient(120deg,#233f82,#4775cb);color:#fff;padding:22px max(18px,calc((100% - 980px)/2))}
+header h1{margin:0;font-size:1.45rem}header p{margin:6px 0 0;opacity:.9}
+main{max-width:980px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}
+nav button,.btn{border:0;border-radius:12px;padding:10px 14px;background:#e4eaf7;color:#233f82;font-weight:650;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--blue);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 3px 12px #1e37600a}
+.card h2,.card h3{margin:0 0 12px}.metric{font-size:1.8rem;font-weight:750;color:var(--blue)}
+small,.muted{color:var(--muted)}label{display:block;font-weight:600;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5e5;border-radius:10px;background:white;color:var(--ink);font:inherit}
+textarea{min-height:74px}form .btn{margin-top:12px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item span{flex:1}.item.done span{text-decoration:line-through;color:var(--muted)}
+.progress{height:10px;border-radius:20px;background:#e7ecf5;overflow:hidden}.progress i{display:block;height:100%;background:var(--green);width:0}
+.hidden{display:none!important}.pill{font-size:.78rem;background:#edf2fc;padding:4px 8px;border-radius:20px;color:#3157a4}
+button{cursor:pointer}.danger{background:#fff0f0!important;color:#a52a2a!important}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header><h1>📘 My O/L Journey 2027</h1><p>ඔයාගේ ඉගෙනුම් ගමන — සැලසුම් කරමු, ඉදිරියට යමු.</p></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="home">මුල් පිටුව</button><button data-tab="tasks">Daily Goals</button>
+<button data-tab="planner">Study Planner</button><button data-tab="timetable">Time Table</button>
+<button data-tab="subjects">Subjects</button><button data-tab="progress">Progress</button><button data-tab="settings">Settings</button>
+</nav>
+<section id="home">
+<div class="grid">
+<div class="card"><small>Exam countdown</small><div class="metric" id="countdown">Set date</div><small id="examDateLabel">විභාග දිනය Settings තුළ සකසන්න</small></div>
+<div class="card"><small>අද සම්පූර්ණ කළ Goals</small><div class="metric" id="todayDone">0 / 0</div><small>Daily goals</small></div>
+<div class="card"><small>සම්පූර්ණ කළ පාඩම්</small><div class="metric" id="lessonCount">0</div><small>Subjects තුළ සටහන් කළ පාඩම්</small></div>
+</div>
+<div class="card"><h2>අදගේ ඉලක්ක</h2><div id="homeGoals" class="muted">අදට goals එකතු කරලා පටන් ගන්න.</div></div>
+<div class="card"><h2>Study progress</h2><div class="progress"><i id="overallBar"></i></div><p class="muted" id="overallText">තවම progress එකක් නැහැ.</p></div>
+</section>
+<section id="tasks" class="hidden">
+<div class="card"><h2>Daily Goals</h2><form id="goalForm"><label>අද කළ යුතු දේ</label><input id="goalText" required placeholder="උදා: ගණිතය — ප්‍රතිශත ප්‍රශ්න 10ක්"><div class="row"><div><label>Subject</label><select id="goalSubject"></select></div><div><label>දිනය</label><input id="goalDate" type="date" required></div></div><button class="btn primary">Goal එකතු කරන්න</button></form></div>
+<div class="card"><h3>Goals ලැයිස්තුව</h3><div id="goalList"></div></div>
+</section>
+<section id="planner" class="hidden">
+<div class="card"><h2>Study Planner</h2><form id="studyForm"><div class="row"><div><label>Subject</label><select id="studySubject"></select></div><div><label>දිනය</label><input id="studyDate" type="date" required></div></div><label>පාඩම / කාර්යය</label><input id="studyTopic" required placeholder="පාඩමේ නම"><div class="row"><div><label>කාලය (මිනිත්තු)</label><input id="studyMinutes" type="number" min="1" value="45" required></div><div><label>සටහන</label><input id="studyNote" placeholder="අමතර සටහනක්"></div></div><button class="btn primary">සැලසුම සුරකින්න</button></form></div>
+<div class="card"><h3>Study sessions</h3><div id="studyList"></div></div>
+</section>
+<section id="timetable" class="hidden">
+<div class="card"><h2>Weekly Time Table</h2><form id="timeForm"><div class="row"><div><label>දවස</label><select id="timeDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div><div><label>වේලාව</label><input id="timeAt" type="time" required></div></div><label>Subject / කාර්යය</label><input id="timeTask" required placeholder="Science revision"><button class="btn primary">වේලාසටහනට එකතු කරන්න</button></form></div>
+<div class="card"><h3>සතියේ වේලාසටහන</h3><div id="timeList"></div></div>
+</section>
+<section id="subjects" class="hidden">
+<div class="card"><h2>Subjects & Lessons</h2><form id="subjectForm"><label>අලුත් Subject එකක්</label><div class="row"><input id="newSubject" required placeholder="Subject name"><button class="btn primary">එකතු කරන්න</button></div></form></div>
+<div id="subjectList"></div>
+</section>
+<section id="progress" class="hidden">
+<div class="card"><h2>Progress Tracker</h2><p class="muted">Subject එකකට පාඩම් එකතු කරලා සම්පූර්ණ කළ විට tick කරන්න.</p><div id="progressList"></div></div>
+</section>
+<section id="settings" class="hidden">
+<div class="card"><h2>Settings</h2><label>O/L විභාග දිනය (නිල දිනය දැනගත් පසු update කරන්න)</label><input type="date" id="examDate"><button class="btn primary" id="saveSettings">සුරකින්න</button><p class="muted">ඔයාගේ දත්ත මේ browser එකේම save වෙනවා. වෙනත් browser/device එකකට ස්වයංක්‍රීයව sync වෙන්නේ නැහැ.</p><button class="btn danger" id="exportData">Backup එකක් Download කරන්න</button> <button class="btn danger" id="resetData">සියලු දත්ත මකන්න</button></div>
+</section>
+</main>
+<footer>My O/L Journey 2027 · Personal study planner</footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const defaults=["Mathematics","Science","English","Sinhala","History","Buddhism","ICT","Commerce","Geography","Health & Physical Education"];
+let data;
+try{data=JSON.parse(localStorage.getItem("olJourney2027"))||{};}catch(e){data={};}
+data.subjects=data.subjects||defaults.map(name=>({name,lessons:[]}));
+data.goals=data.goals||[];data.sessions=data.sessions||[];data.timetable=data.timetable||[];data.examDate=data.examDate||"";
+function save(){localStorage.setItem("olJourney2027",JSON.stringify(data));render();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fillSubjects(){["goalSubject","studySubject"].forEach(id=>$(id).innerHTML=data.subjects.map(s=>`<option>${esc(s.name)}</option>`).join(""));}
+function render(){
+ fillSubjects();
+ const todays=data.goals.filter(g=>g.date===today()),done=todays.filter(g=>g.done).length;
+ $("todayDone").textContent=`${done} / ${todays.length}`;
+ $("homeGoals").innerHTML=todays.length?todays.map(g=>`<div class="item ${g.done?"done":""}"><span>${esc(g.text)} <small>· ${esc(g.subject)}</small></span></div>`).join(""):"අදට goals එකතු කරලා පටන් ගන්න.";
+ $("goalList").innerHTML=data.goals.slice().sort((a,b)=>a.date.localeCompare(b.date)).map((g,i)=>`<div class="item ${g.done?"done":""}"><input style="width:auto" type="checkbox" ${g.done?"checked":""} onchange="toggleGoal(${data.goals.indexOf(g)})"><span>${esc(g.text)} <small>· ${esc(g.subject)} · ${g.date}</small></span><button class="btn danger" onclick="delGoal(${data.goals.indexOf(g)})">×</button></div>`).join("")||"<p class='muted'>Goals නැහැ.</p>";
+ $("studyList").innerHTML=data.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((s,i)=>`<div class="item"><span><b>${esc(s.topic)}</b><small> · ${esc(s.subject)} · ${s.date} · ${s.minutes} min ${s.note?"· "+esc(s.note):""}</small></span><button class="btn danger" onclick="delSession(${data.sessions.indexOf(s)})">×</button></div>`).join("")||"<p class='muted'>Study sessions නැහැ.</p>";
+ $("timeList").innerHTML=data.timetable.slice().sort((a,b)=>["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].indexOf(a.day)-["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].indexOf(b.day)||a.at.localeCompare(b.at)).map((t,i)=>`<div class="item"><span><b>${esc(t.day)} · ${esc(t.at)}</b><small> — ${esc(t.task)}</small></span><button class="btn danger" onclick="delTime(${data.timetable.indexOf(t)})">×</button></div>`).join("")||"<p class='muted'>වේලාසටහනක් එකතු කරලා නැහැ.</p>";
+ $("subjectList").innerHTML=data.subjects.map((s,i)=>`<div class="card"><h3>${esc(s.name)}</h3><form onsubmit="addLesson(event,${i})"><div class="row"><input name="lesson" required placeholder="අලුත් පාඩම"><button class="btn primary">පාඩම එකතු කරන්න</button></div></form>${s.lessons.map((l,j)=>`<div class="item ${l.done?"done":""}"><input style="width:auto" type="checkbox" ${l.done?"checked":""} onchange="toggleLesson(${i},${j})"><span>${esc(l.name)}</span><button class="btn danger" onclick="delLesson(${i},${j})">×</button></div>`).join("")}</div>`).join("");
+ const lessons=data.subjects.flatMap(s=>s.lessons),completed=lessons.filter(l=>l.done).length;
+ $("lessonCount").textContent=completed;
+ const pct=lessons.length?Math.round(completed/lessons.length*100):0;
+ $("overallBar").style.width=pct+"%";$("overallText").textContent=lessons.length?`${completed} / ${lessons.length} lessons complete (${pct}%)`:"පාඩම් එකතු කළ පසු progress මෙහි පෙන්වයි.";
+ $("progressList").innerHTML=data.subjects.map(s=>{let n=s.lessons.length,d=s.lessons.filter(l=>l.done).length;return `<p><b>${esc(s.name)}</b> <small>${d}/${n}</small></p><div class="progress"><i style="width:${n?d/n*100:0}%"></i></div>`}).join("");
+ $("examDate").value=data.examDate||"";
+ if(data.examDate){let days=Math.ceil((new Date(data.examDate+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000);$("countdown").textContent=days>=0?days+" days":Math.abs(days)+" days ago";$("examDateLabel").textContent=data.examDate;}else{$("countdown").textContent="Not set";$("examDateLabel").textContent="Settings තුළ විභාග දිනය සකසන්න";}
+}
+window.toggleGoal=i=>{data.goals[i].done=!data.goals[i].done;save()};window.delGoal=i=>{data.goals.splice(i,1);save()};
+window.delSession=i=>{data.sessions.splice(i,1);save()};window.delTime=i=>{data.timetable.splice(i,1);save()};
+window.addLesson=(e,i)=>{e.preventDefault();data.subjects[i].lessons.push({name:e.target.lesson.value,done:false});save()};
+window.toggleLesson=(i,j)=>{data.subjects[i].lessons[j].done=!data.subjects[i].lessons[j].done;save()};
+window.delLesson=(i,j)=>{data.subjects[i].lessons.splice(j,1);save()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});
+$("goalDate").value=today();$("studyDate").value=today();
+$("goalForm").onsubmit=e=>{e.preventDefault();data.goals.push({text:$("goalText").value,subject:$("goalSubject").value,date:$("goalDate").value,done:false});e.target.reset();$("goalDate").value=today();save()};
+$("studyForm").onsubmit=e=>{e.preventDefault();data.sessions.push({subject:$("studySubject").value,date:$("studyDate").value,topic:$("studyTopic").value,minutes:+$("studyMinutes").value,note:$("studyNote").value});e.target.reset();$("studyDate").value=today();$("studyMinutes").value=45;save()};
+$("timeForm").onsubmit=e=>{e.preventDefault();data.timetable.push({day:$("timeDay").value,at:$("timeAt").value,task:$("timeTask").value});e.target.reset();save()};
+$("subjectForm").onsubmit=e=>{e.preventDefault();let n=$("newSubject").value.trim();if(n&&!data.subjects.some(s=>s.name.toLowerCase()===n.toLowerCase()))data.subjects.push({name:n,lessons:[]});e.target.reset();save()};
+$("saveSettings").onclick=()=>{data.examDate=$("examDate").value;save();alert("Settings saved.")};
+$("exportData").onclick=()=>{let a=document.createElement("a"),blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});a.href=URL.createObjectURL(blob);a.download="my-ol-journey-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("resetData").onclick=()=>{if(confirm("සියලුම දත්ත මකන්නද? මෙය ආපසු හැරවිය නොහැක.")){localStorage.removeItem("olJourney2027");location.reload()}};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();
+</script>
+</body></html>

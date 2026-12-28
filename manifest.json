@@ -1,0 +1,11 @@
+{
+  "name": "My O/L Journey 2027",
+  "short_name": "O/L Journey",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fc",
+  "theme_color": "#3157a4",
+  "description": "Personal O/L study planner",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
