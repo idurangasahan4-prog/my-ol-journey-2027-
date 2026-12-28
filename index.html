@@ -96,14 +96,30 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:.85rem}
 <script>
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
-const defaults=[{group:"G1",names:["Civic","Commerce","Geography"]},{group:"G2",names:["Dancing","Music","Art","Sinhala Literature","English Literature"]},{group:"G3",names:["Health","IT","Home Economic Science"]}];
+const defaults=[
+ {group:"G1",names:["Civic","Commerce","Geography"]},
+ {group:"G2",names:["Dancing","Art","Music","Drama","Sinhala Literature","English Literature"]},
+ {group:"G3",names:["Home Economy Science","I.C.T","Health"]}
+];
+const groupForSubject=new Map(defaults.flatMap(g=>g.names.map(name=>[name.toLowerCase(),g.group])));
 const makeDefaultSubjects=()=>defaults.flatMap(g=>g.names.map(name=>({name,group:g.group,lessons:[]})));
 let data;
 try{data=JSON.parse(localStorage.getItem("olJourney2027"))||{};}catch(e){data={};}
-data.subjects=data.subjects||makeDefaultSubjects();
-const oldStarter=["Mathematics","Science","English","Sinhala","History","Buddhism","ICT","Commerce","Geography","Health & Physical Education"];
-if(data.subjects.length===oldStarter.length && data.subjects.every(s=>oldStarter.includes(s.name)) && data.subjects.every(s=>(s.lessons||[]).length===0)) data.subjects=makeDefaultSubjects();
-data.subjects.forEach(s=>{if(!s.group)s.group="Other";if(!s.lessons)s.lessons=[];});
+data.subjects=Array.isArray(data.subjects)?data.subjects:[];
+// Keep every existing subject and its lessons. Add only missing new subjects.
+data.subjects.forEach(s=>{
+ if(!s.group)s.group="Other";
+ if(!Array.isArray(s.lessons))s.lessons=[];
+ const assignedGroup=groupForSubject.get(String(s.name||"").toLowerCase());
+ if(assignedGroup)s.group=assignedGroup;
+});
+const existingSubjectNames=new Set(data.subjects.map(s=>String(s.name||"").toLowerCase()));
+defaults.forEach(g=>g.names.forEach(name=>{
+ if(!existingSubjectNames.has(name.toLowerCase())){
+  data.subjects.push({name,group:g.group,lessons:[]});
+  existingSubjectNames.add(name.toLowerCase());
+ }
+}));
 data.goals=data.goals||[];data.sessions=data.sessions||[];data.timetable=data.timetable||[];data.examDate=data.examDate||"";
 function save(){localStorage.setItem("olJourney2027",JSON.stringify(data));render();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
