@@ -96,30 +96,23 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:.85rem}
 <script>
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
-const defaults=[
- {group:"G1",names:["Civic","Commerce","Geography"]},
- {group:"G2",names:["Dancing","Art","Music","Drama","Sinhala Literature","English Literature"]},
- {group:"G3",names:["Home Economy Science","I.C.T","Health"]}
-];
-const groupForSubject=new Map(defaults.flatMap(g=>g.names.map(name=>[name.toLowerCase(),g.group])));
+const defaults=[{group:"G1",names:["Civic"]},{group:"G2",names:["Dancing","Music","Art","Drama","Sinhala Literature","English Literature"]},{group:"G3",names:["Home Economic Science"]}];
 const makeDefaultSubjects=()=>defaults.flatMap(g=>g.names.map(name=>({name,group:g.group,lessons:[]})));
 let data;
 try{data=JSON.parse(localStorage.getItem("olJourney2027"))||{};}catch(e){data={};}
-data.subjects=Array.isArray(data.subjects)?data.subjects:[];
-// Keep every existing subject and its lessons. Add only missing new subjects.
-data.subjects.forEach(s=>{
- if(!s.group)s.group="Other";
- if(!Array.isArray(s.lessons))s.lessons=[];
- const assignedGroup=groupForSubject.get(String(s.name||"").toLowerCase());
- if(assignedGroup)s.group=assignedGroup;
+data.subjects=data.subjects||makeDefaultSubjects();
+const removeSubjects=new Set(["commerce","geography","health","ict","it"]);
+data.subjects=data.subjects.filter(s=>!removeSubjects.has(String(s.name).trim().toLowerCase()));
+const desiredSubjects=[["Civic","G1"],["Dancing","G2"],["Home Economic Science","G3"],["Drama","G2"]];
+desiredSubjects.forEach(([name,group])=>{
+  if(!data.subjects.some(s=>String(s.name).trim().toLowerCase()===name.toLowerCase())){
+    data.subjects.push({name,group,lessons:[]});
+  }else{
+    const existing=data.subjects.find(s=>String(s.name).trim().toLowerCase()===name.toLowerCase());
+    existing.group=group;
+  }
 });
-const existingSubjectNames=new Set(data.subjects.map(s=>String(s.name||"").toLowerCase()));
-defaults.forEach(g=>g.names.forEach(name=>{
- if(!existingSubjectNames.has(name.toLowerCase())){
-  data.subjects.push({name,group:g.group,lessons:[]});
-  existingSubjectNames.add(name.toLowerCase());
- }
-}));
+data.subjects.forEach(s=>{if(!s.group)s.group="Other";if(!s.lessons)s.lessons=[];});
 data.goals=data.goals||[];data.sessions=data.sessions||[];data.timetable=data.timetable||[];data.examDate=data.examDate||"";
 function save(){localStorage.setItem("olJourney2027",JSON.stringify(data));render();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
